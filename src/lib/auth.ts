@@ -1,0 +1,18 @@
+import jwt from 'jsonwebtoken';
+import bcrypt from 'bcryptjs';
+
+export const hashPassword = async (password: string): Promise<string> => {
+  return bcrypt.hash(password, 12);
+};
+
+export const comparePasswords = async (password: string, hash: string): Promise<boolean> => {
+  return bcrypt.compare(password, hash);
+};
+
+export const generateToken = (userId: string): string => {
+  return jwt.sign({ userId }, process.env.JWT_SECRET!, { expiresIn: '7d' });
+};
+
+export const verifyToken = (token: string): { userId: string } => {
+  return jwt.verify(token, process.env.JWT_SECRET!) as { userId: string };
+};

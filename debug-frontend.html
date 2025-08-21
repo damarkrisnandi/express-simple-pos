@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>POS API Authentication Debug</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        h1 { color: #333; }
+        h2 { color: #666; border-bottom: 2px solid #eee; padding-bottom: 10px; }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input, select, button {
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        input, select {
+            width: 200px;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            cursor: pointer;
+            padding: 10px 20px;
+            margin-right: 10px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        button:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+        .success {
+            background-color: #d4edda;
+            color: #155724;
+            padding: 10px;
+            border-radius: 4px;
+            margin-top: 10px;
+        }
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+            padding: 10px;
+            border-radius: 4px;
+            margin-top: 10px;
+        }
+        .info {
+            background-color: #cce7ff;
+            color: #004085;
+            padding: 10px;
+            border-radius: 4px;
+            margin-top: 10px;
+        }
+        pre {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 4px;
+            overflow-x: auto;
+            border-left: 4px solid #007bff;
+        }
+        .logs {
+            max-height: 400px;
+            overflow-y: auto;
+            background-color: #000;
+            color: #fff;
+            padding: 15px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+        }
+        .log-entry {
+            margin-bottom: 5px;
+        }
+        .timestamp {
+            color: #888;
+        }
+        .method-get { color: #28a745; }
+        .method-post { color: #007bff; }
+        .method-put { color: #ffc107; }
+        .method-delete { color: #dc3545; }
+        .status-200 { color: #28a745; }
+        .status-400 { color: #ffc107; }
+        .status-401 { color: #dc3545; }
+        .status-500 { color: #dc3545; }
+    </style>
+</head>
+<body>
+    <h1>🧪 POS API Authentication Debug Tool</h1>
+
+    <div class="container">
+        <h2>Server Status</h2>
+        <button onclick="checkServerStatus()">Check Server</button>
+        <div id="serverStatus"></div>
+    </div>
+
+    <div class="container">
+        <h2>Authentication Test</h2>
+        <div class="form-group">
+            <label for="apiUrl">API Base URL:</label>
+            <input type="text" id="apiUrl" value="http://localhost:3000/api">
+        </div>
+        <div class="form-group">
+            <label for="email">Email:</label>
+            <input type="email" id="email" value="admin@pos.com">
+        </div>
+        <div class="form-group">
+            <label for="password">Password:</label>
+            <input type="password" id="password" value="admin123">
+        </div>
+        <div class="form-group">
+            <label for="testMethod">Test Method:</label>
+            <select id="testMethod">
+                <option value="axios">Axios</option>
+                <option value="fetch">Fetch API</option>
+                <option value="xhr">XMLHttpRequest</option>
+            </select>
+        </div>
+        <button onclick="testLogin()">Test Login</button>
+        <button onclick="testQuickAccounts()">Test All Accounts</button>
+        <button onclick="testCors()">Test CORS</button>
+        <button onclick="clearLogs()">Clear Logs</button>
+        <div id="authResult"></div>
+    </div>
+
+    <div class="container">
+        <h2>Protected Route Test</h2>
+        <div class="form-group">
+            <label for="token">Token:</label>
+            <input type="text" id="token" placeholder="Login first to get token" style="width: 400px;">
+        </div>
+        <button onclick="testProtectedRoute()">Test Protected Route</button>
+        <div id="protectedResult"></div>
+    </div>
+
+    <div class="container">
+        <h2>Request Logs</h2>
+        <div id="logs" class="logs">
+            <div class="log-entry">
+                <span class="timestamp">[Ready]</span> Debug tool loaded. Click "Check Server" to start.
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <script>
+        let requestCounter = 0;
+
+        function addLog(message, type = 'info') {
+            const logs = document.getElementById('logs');
+            const timestamp = new Date().toLocaleTimeString();
+            const logEntry = document.createElement('div');
+            logEntry.className = 'log-entry';
+
+            let colorClass = '';
+            if (type === 'success') colorClass = 'status-200';
+            else if (type === 'error') colorClass = 'status-401';
+            else if (type === 'warning') colorClass = 'status-400';
+
+            logEntry.innerHTML = `<span class="timestamp">[${timestamp}]</span> <span class="${colorClass}">${message}</span>`;
+            logs.appendChild(logEntry);
+            logs.scrollTop = logs.scrollHeight;
+        }
+
+        function clearLogs() {
+            const logs = document.getElementById('logs');
+            logs.innerHTML = '<div class="log-entry"><span class="timestamp">[Cleared]</span> Logs cleared.</div>';
+        }
+
+        function showResult(elementId, message, type) {
+            const element = document.getElementById(elementId);
+            element.className = type;
+            element.innerHTML = message;
+        }
+
+        async function checkServerStatus() {
+            addLog('Checking server status...');
+            const apiUrl = document.getElementById('apiUrl').value;
+
+            try {
+                const response = await fetch(`${apiUrl.replace('/api', '')}/health`);
+                const data = await response.json();
+
+                if (response.ok) {
+                    addLog(`✅ Server is running: ${JSON.stringify(data)}`, 'success');
+                    showResult('serverStatus', `✅ Server is running on ${apiUrl.replace('/api', '')}`, 'success');
+                } else {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+            } catch (error) {
+                addLog(`❌ Server check failed: ${error.message}`, 'error');
+                showResult('serverStatus', `❌ Server is not responding: ${error.message}`, 'error');
+            }
+        }
+
+        async function testLogin() {
+            const apiUrl = document.getElementById('apiUrl').value;
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const method = document.getElementById('testMethod').value;
+
+            requestCounter++;
+            addLog(`[${requestCounter}] Testing login with ${method} - ${email}`);
+
+            const loginData = { email, password };
+
+            try {
+                let response, data;
+
+                if (method === 'axios') {
+                    addLog(`[${requestCounter}] Making Axios request to ${apiUrl}/auth/login`);
+                    response = await axios.post(`${apiUrl}/auth/login`, loginData, {
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json'
+                        },
+                        timeout: 5000
+                    });
+                    data = response.data;
+                    addLog(`[${requestCounter}] ✅ Axios request successful (${response.status})`, 'success');
+
+                } else if (method === 'fetch') {
+                    addLog(`[${requestCounter}] Making Fetch request to ${apiUrl}/auth/login`);
+                    response = await fetch(`${apiUrl}/auth/login`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json'
+                        },
+                        body: JSON.stringify(loginData)
+                    });
+
+                    if (!response.ok) {
+                        const errorText = await response.text();
+                        throw new Error(`HTTP ${response.status}: ${errorText}`);
+                    }
+
+                    data = await response.json();
+                    addLog(`[${requestCounter}] ✅ Fetch request successful (${response.status})`, 'success');
+
+                } else if (method === 'xhr') {
+                    addLog(`[${requestCounter}] Making XMLHttpRequest to ${apiUrl}/auth/login`);
+                    data = await new Promise((resolve, reject) => {
+                        const xhr = new XMLHttpRequest();
+                        xhr.open('POST', `${apiUrl}/auth/login`);
+                        xhr.setRequestHeader('Content-Type', 'application/json');
+                        xhr.setRequestHeader('Accept', 'application/json');
+
+                        xhr.onload = () => {
+                            if (xhr.status === 200) {
+                                resolve(JSON.parse(xhr.responseText));
+                            } else {
+                                reject(new Error(`HTTP ${xhr.status}: ${xhr.responseText}`));
+                            }
+                        };
+
+                        xhr.onerror = () => reject(new Error('Network error'));
+                        xhr.send(JSON.stringify(loginData));
+                    });
+                    addLog(`[${requestCounter}] ✅ XMLHttpRequest successful`, 'success');
+                }
+
+                // Store token for protected route testing
+                if (data.data && data.data.token) {
+                    document.getElementById('token').value = data.data.token;
+                    addLog(`[${requestCounter}] Token extracted: ${data.data.token.substring(0, 20)}...`, 'success');
+                }
+
+                showResult('authResult',
+                    `✅ Login successful!<br><pre>${JSON.stringify(data, null, 2)}</pre>`,
+                    'success'
+                );
+
+            } catch (error) {
+                addLog(`[${requestCounter}] ❌ Login failed: ${error.message}`, 'error');
+                showResult('authResult',
+                    `❌ Login failed: ${error.message}<br>Method: ${method}`,
+                    'error'
+                );
+
+                // Log additional error details for axios
+                if (method === 'axios' && error.response) {
+                    addLog(`[${requestCounter}] Error details: Status ${error.response.status}, Data: ${JSON.stringify(error.response.data)}`, 'error');
+                }
+            }
+        }
+
+        async function testQuickAccounts() {
+            const accounts = [
+                { email: 'admin@pos.com', password: 'admin123', role: 'Admin' },
+                { email: 'cashier@pos.com', password: 'cashier123', role: 'Cashier' }
+            ];
+
+            addLog('Testing all predefined accounts...');
+
+            for (const account of accounts) {
+                document.getElementById('email').value = account.email;
+                document.getElementById('password').value = account.password;
+                addLog(`Testing ${account.role} account: ${account.email}`);
+                await testLogin();
+                await new Promise(resolve => setTimeout(resolve, 1000)); // Wait 1 second between tests
+            }
+
+            addLog('All account tests completed.');
+        }
+
+        async function testCors() {
+            const apiUrl = document.getElementById('apiUrl').value;
+            addLog('Testing CORS preflight...');
+
+            try {
+                const response = await fetch(`${apiUrl}/auth/login`, {
+                    method: 'OPTIONS',
+                    headers: {
+                        'Origin': 'http://localhost:3001',
+                        'Access-Control-Request-Method': 'POST',
+                        'Access-Control-Request-Headers': 'Content-Type'
+                    }
+                });
+
+                addLog(`✅ CORS preflight successful (${response.status})`, 'success');
+                addLog(`CORS headers: ${JSON.stringify(Object.fromEntries(response.headers.entries()))}`, 'success');
+
+                showResult('authResult',
+                    `✅ CORS preflight successful<br>Status: ${response.status}`,
+                    'success'
+                );
+
+            } catch (error) {
+                addLog(`❌ CORS preflight failed: ${error.message}`, 'error');
+                showResult('authResult',
+                    `❌ CORS preflight failed: ${error.message}`,
+                    'error'
+                );
+            }
+        }
+
+        async function testProtectedRoute() {
+            const apiUrl = document.getElementById('apiUrl').value;
+            const token = document.getElementById('token').value;
+
+            if (!token) {
+                showResult('protectedResult', '❌ No token available. Login first.', 'error');
+                return;
+            }
+
+            addLog('Testing protected route with token...');
+
+            try {
+                const response = await axios.get(`${apiUrl}/users/me`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Accept': 'application/json'
+                    }
+                });
+
+                addLog(`✅ Protected route successful (${response.status})`, 'success');
+                showResult('protectedResult',
+                    `✅ Protected route works!<br><pre>${JSON.stringify(response.data, null, 2)}</pre>`,
+                    'success'
+                );
+
+            } catch (error) {
+                addLog(`❌ Protected route failed: ${error.message}`, 'error');
+                showResult('protectedResult',
+                    `❌ Protected route failed: ${error.response?.data?.message || error.message}`,
+                    'error'
+                );
+            }
+        }
+
+        // Auto-check server status on load
+        window.addEventListener('load', () => {
+            setTimeout(checkServerStatus, 500);
+        });
+    </script>
+</body>
+</html>
