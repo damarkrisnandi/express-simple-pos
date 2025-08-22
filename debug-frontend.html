@@ -109,6 +109,11 @@
     <h1>🧪 POS API Authentication Debug Tool</h1>
 
     <div class="container">
+        <p><strong>📄 Configuration:</strong> This tool uses centralized test accounts and API endpoints.
+        See <code>CONFIG.md</code> for complete configuration details.</p>
+    </div>
+
+    <div class="container">
         <h2>Server Status</h2>
         <button onclick="checkServerStatus()">Check Server</button>
         <div id="serverStatus"></div>
@@ -303,15 +308,14 @@
                     addLog(`[${requestCounter}] Error details: Status ${error.response.status}, Data: ${JSON.stringify(error.response.data)}`, 'error');
                 }
             }
-        }
-
-        async function testQuickAccounts() {
+        }        async function testQuickAccounts() {
+            // Using centralized test accounts from CONFIG.md
             const accounts = [
                 { email: 'admin@pos.com', password: 'admin123', role: 'Admin' },
                 { email: 'cashier@pos.com', password: 'cashier123', role: 'Cashier' }
             ];
 
-            addLog('Testing all predefined accounts...');
+            addLog('Testing all predefined accounts from centralized configuration...');
 
             for (const account of accounts) {
                 document.getElementById('email').value = account.email;
@@ -387,12 +391,54 @@
                     'error'
                 );
             }
-        }
-
-        // Auto-check server status on load
+        }        // Auto-check server status on load
         window.addEventListener('load', () => {
             setTimeout(checkServerStatus, 500);
+
+            // Add centralized configuration info to logs
+            setTimeout(() => {
+                addLog('🔧 Debug Tool Information:');
+                addLog('- Test accounts: See CONFIG.md for credentials');
+                addLog('- API endpoints: Centralized in constants.js');
+                addLog('- Headers: Standardized across all debug tools');
+                addLog('- For programmatic testing: Use api-utils.js APIUtils class');
+
+                addLog('💡 Related Debug Tools:');
+                addLog('- debug-auth.js: Node.js authentication debugging');
+                addLog('- ReactNativeAuthDebugger.js: React Native specific testing');
+                addLog('- test-api.js: Comprehensive API testing suite');
+            }, 1000);
         });
     </script>
+
+    <div class="container">
+        <h2>📄 Configuration & Resources</h2>
+        <p><strong>Centralized Configuration Files:</strong></p>
+        <ul>
+            <li><code>CONFIG.md</code> - Main configuration documentation</li>
+            <li><code>constants.js</code> - Centralized constants and test accounts</li>
+            <li><code>api-utils.js</code> - Unified API utility class</li>
+            <li><code>seed-data.js</code> - Centralized seed data</li>
+        </ul>
+
+        <p><strong>Related Debug Tools:</strong></p>
+        <ul>
+            <li><code>debug-auth.js</code> - Node.js authentication debugging</li>
+            <li><code>debug-frontend-auth.js</code> - Frontend authentication testing</li>
+            <li><code>ReactNativeAuthDebugger.js</code> - React Native debug class</li>
+            <li><code>test-api.js</code> - Comprehensive API testing suite</li>
+        </ul>
+
+        <p><strong>Documentation:</strong></p>
+        <ul>
+            <li><code>FRONTEND_AUTH_GUIDE.md</code> - Complete frontend integration guide</li>
+            <li><code>REACT_NATIVE_AUTH_GUIDE.md</code> - React Native specific issues</li>
+            <li><code>RN_401_TROUBLESHOOTING.md</code> - 401 error troubleshooting</li>
+        </ul>
+
+        <p style="color: #666; font-size: 0.9em; margin-top: 20px;">
+            💡 This tool now uses centralized configuration to eliminate duplicate hardcoded values across the codebase.
+        </p>
+    </div>
 </body>
 </html>

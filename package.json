@@ -2,15 +2,18 @@
   "name": "simple-pos",
   "version": "1.0.0",
   "description": "A simple Point of Sale API built with Express.js, TypeScript, and Prisma",
-  "main": "dist/index.js",
-  "scripts": {
+  "main": "dist/index.js",  "scripts": {
     "build": "tsc",
     "dev": "tsx watch src/index.ts",
     "start": "node dist/index.js",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:studio": "prisma studio",
-    "db:seed": "tsx src/seed.ts"
+    "db:seed": "tsx src/seed.ts",
+    "debug:auth": "node debug-auth.js",
+    "debug:frontend": "node debug-frontend-auth.js",
+    "test:api": "node test-api.js",
+    "validate:consolidation": "node validate-consolidation.js"
   },
   "keywords": [
     "pos",

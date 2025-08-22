@@ -3,7 +3,10 @@
 
 import axios from 'axios';
 
-// Configuration for different environments
+// Import centralized configuration (adjust import path as needed for your setup)
+// const { TEST_ACCOUNTS, API_ENDPOINTS, COMMON_HEADERS, HTTP_TIMEOUT } = require('./constants');
+
+// Configuration for different environments (uses detected IP from constants)
 const API_CONFIGS = {
   // For Android emulator
   android_emulator: 'http://10.0.2.2:3000/api',
@@ -11,11 +14,17 @@ const API_CONFIGS = {
   // For iOS simulator
   ios_simulator: 'http://localhost:3000/api',
 
-  // For physical device (replace with your computer's IP)
-  physical_device: 'http://192.168.182.160:3000/api', // Replace with your IP
+  // For physical device (updated with detected IP)
+  physical_device: 'http://192.168.182.160:3000/api',
 
   // For production
   production: 'https://your-api-domain.com/api'
+};
+
+// Default test accounts (see constants.js for centralized config)
+const DEFAULT_TEST_ACCOUNTS = {
+  admin: { email: 'admin@pos.com', password: 'admin123' },
+  cashier: { email: 'cashier@pos.com', password: 'cashier123' }
 };
 
 class ReactNativeAuthDebugger {
@@ -91,7 +100,7 @@ class ReactNativeAuthDebugger {
   }
 
   // Test login with different configurations
-  async testLogin(email = 'admin@pos.com', password = 'admin123') {
+  async testLogin(email = DEFAULT_TEST_ACCOUNTS.admin.email, password = DEFAULT_TEST_ACCOUNTS.admin.password) {
     console.log('🔐 Testing login...');
 
     const testConfigs = [

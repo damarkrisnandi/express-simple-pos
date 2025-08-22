@@ -2,6 +2,8 @@
 
 This guide provides complete examples for using the Simple POS API with Axios and Fetch, including proper error handling.
 
+> **📄 Configuration Note**: This codebase now uses centralized configuration. See `CONFIG.md` for test accounts and API endpoints, and `constants.js` for programmatic access to these values.
+
 ## Table of Contents
 - [Quick Setup](#quick-setup)
 - [Axios Examples](#axios-examples)
@@ -19,6 +21,11 @@ npm install axios
 
 ### API Base Configuration
 ```javascript
+// Option 1: Use centralized constants (recommended)
+const { API_ENDPOINTS } = require('./constants');
+const API_BASE_URL = API_ENDPOINTS.api;
+
+// Option 2: Direct URL
 const API_BASE_URL = 'http://localhost:3000/api';
 ```
 
@@ -687,10 +694,9 @@ import { authAPI } from './auth';
 
 async function testAuth() {
   console.log('Testing authentication...');
-
   // Test with valid credentials
   const loginResult = await authAPI.login({
-    email: 'admin@pos.com',
+    email: 'admin@pos.com', // See CONFIG.md for all test accounts
     password: 'admin123'
   });
 
@@ -717,3 +723,17 @@ This comprehensive guide should help you implement authentication correctly with
 5. **Add timeout and network error handling**
 
 Try implementing these examples and let me know if you encounter any specific errors!
+
+## Centralized Configuration
+
+This codebase now uses centralized configuration files to eliminate duplicate hardcoded values:
+
+- **`CONFIG.md`** - Documentation for test accounts and API configuration
+- **`constants.js`** - Programmatic access to test accounts, endpoints, and headers
+- **`api-utils.js`** - Unified API utility class for common operations
+- **`seed-data.js`** - Centralized seed data for categories and products
+
+For debugging, use the provided debug tools:
+- `debug-frontend.html` - Browser-based testing
+- `debug-frontend-auth.js` - Node.js frontend debugging
+- `test-api.js` - Comprehensive API testing suite

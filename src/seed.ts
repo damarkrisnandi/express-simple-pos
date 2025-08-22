@@ -1,6 +1,9 @@
 import { PrismaClient } from '@prisma/client';
 import { hashPassword } from './lib/auth';
 
+// Import centralized seed data
+const { SEED_CATEGORIES, SEED_PRODUCTS } = require('../seed-data.js');
+
 const prisma = new PrismaClient();
 
 async function main() {
@@ -31,129 +34,40 @@ async function main() {
         password: cashierPassword,
         role: 'CASHIER'
       }
-    });
+    });    console.log('✅ Users created:', { admin: admin.username, cashier: cashier.username });
 
-    console.log('✅ Users created:', { admin: admin.username, cashier: cashier.username });
+    // Create categories using centralized seed data
+    const categories = await Promise.all(
+      SEED_CATEGORIES.map(categoryData =>
+        prisma.category.upsert({
+          where: { name: categoryData.name },
+          update: {},
+          create: categoryData
+        })
+      )
+    );    console.log('✅ Categories created:', categories.map(c => c.name));
 
-    // Create categories
-    const categories = await Promise.all([
-      prisma.category.upsert({
-        where: { name: 'Beverages' },
-        update: {},
-        create: {
-          name: 'Beverages',
-          description: 'Drinks and beverages'
-        }
-      }),
-      prisma.category.upsert({
-        where: { name: 'Snacks' },
-        update: {},
-        create: {
-          name: 'Snacks',
-          description: 'Snacks and quick bites'
-        }
-      }),
-      prisma.category.upsert({
-        where: { name: 'Electronics' },
-        update: {},
-        create: {
-          name: 'Electronics',
-          description: 'Electronic devices and accessories'
-        }
-      }),
-      prisma.category.upsert({
-        where: { name: 'Food' },
-        update: {},
-        create: {
-          name: 'Food',
-          description: 'Food items and meals'
-        }
-      })
-    ]);
-
-    console.log('✅ Categories created:', categories.map(c => c.name));
-
-    // Create products
-    const beverageCategory = categories.find(c => c.name === 'Beverages')!;
-    const snacksCategory = categories.find(c => c.name === 'Snacks')!;
-    const electronicsCategory = categories.find(c => c.name === 'Electronics')!;
-    const foodCategory = categories.find(c => c.name === 'Food')!;
-
-    const products = [
-      // Beverages
-      {
-        name: 'Coca Cola',
-        description: 'Classic Coca Cola 330ml can',
-        price: 1.50,
-        stock: 100,
-        categoryId: beverageCategory.id
-      },
-      {
-        name: 'Water Bottle',
-        description: 'Pure drinking water 500ml',
-        price: 0.75,
-        stock: 200,
-        categoryId: beverageCategory.id
-      },
-      {
-        name: 'Coffee',
-        description: 'Premium ground coffee',
-        price: 3.50,
-        stock: 50,
-        categoryId: beverageCategory.id
-      },
-      // Snacks
-      {
-        name: 'Potato Chips',
-        description: 'Crispy potato chips 150g',
-        price: 2.25,
-        stock: 80,
-        categoryId: snacksCategory.id
-      },
-      {
-        name: 'Chocolate Bar',
-        description: 'Milk chocolate bar 100g',
-        price: 1.75,
-        stock: 120,
-        categoryId: snacksCategory.id
-      },
-      // Electronics
-      {
-        name: 'USB Cable',
-        description: 'USB-C charging cable 1m',
-        price: 9.99,
-        stock: 30,
-        categoryId: electronicsCategory.id
-      },
-      {
-        name: 'Phone Charger',
-        description: 'Universal phone charger',
-        price: 15.99,
-        stock: 25,
-        categoryId: electronicsCategory.id
-      },
-      // Food
-      {
-        name: 'Sandwich',
-        description: 'Fresh ham and cheese sandwich',
-        price: 4.50,
-        stock: 40,
-        categoryId: foodCategory.id
-      },
-      {
-        name: 'Apple',
-        description: 'Fresh red apple per piece',
-        price: 0.50,
-        stock: 150,
-        categoryId: foodCategory.id
+    // Create products using centralized seed data
+    const createdProducts = [];
+    for (const productData of SEED_PRODUCTS) {
+      // Find the category by name
+      const category = categories.find(c => c.name === productData.categoryName);
+      if (!category) {
+        console.warn(`Category not found for product: ${productData.name}`);
+        continue;
       }
-    ];    const createdProducts = [];
-    for (const productData of products) {
+
       const product = await prisma.product.create({
-        data: productData
+        data: {
+          name: productData.name,
+          description: productData.description,
+          price: productData.price,
+          stock: productData.stock,
+          categoryId: category.id
+        }
       });
       createdProducts.push(product);
-    }    console.log('✅ Products created:', createdProducts.length);
+    }console.log('✅ Products created:', createdProducts.length);
 
     // Create a sample order
     if (createdProducts.length >= 2) {
@@ -191,12 +105,11 @@ async function main() {
         where: { id: createdProducts[1].id },
         data: { stock: { decrement: 1 } }
       });
-    }
-
-    console.log('🎉 Database seeded successfully!');
-    console.log('\n📝 Login credentials:');
+    }    console.log('🎉 Database seeded successfully!');
+    console.log('\n📝 Login credentials (see CONFIG.md for details):');
     console.log('Admin - Email: admin@pos.com, Password: admin123');
     console.log('Cashier - Email: cashier@pos.com, Password: cashier123');
+    console.log('\n💡 All data now uses centralized configuration from seed-data.js');
 
   } catch (error) {
     console.error('❌ Error seeding database:', error);
