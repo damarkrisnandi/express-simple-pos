@@ -51,7 +51,7 @@ async function main() {
     const createdProducts = [];
     for (const productData of SEED_PRODUCTS) {
       // Find the category by name
-      const category = categories.find(c => c.name === productData.categoryName);
+      const category = categories.find(c => c.name === productData.category);
       if (!category) {
         console.warn(`Category not found for product: ${productData.name}`);
         continue;

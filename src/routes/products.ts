@@ -22,8 +22,8 @@ router.get('/', authenticate, async (req: AuthRequest, res: Response, next: Next
 
     if (search) {
       where.OR = [
-        { name: { contains: search as string, mode: 'insensitive' } },
-        { description: { contains: search as string, mode: 'insensitive' } }
+        { name: { contains: search as string } },
+        { description: { contains: search as string } }
       ];
     }
 

@@ -15,7 +15,7 @@ const API_CONFIGS = {
   ios_simulator: 'http://localhost:3000/api',
 
   // For physical device (updated with detected IP)
-  physical_device: 'http://192.168.182.160:3000/api',
+  physical_device: 'http://192.168.1.8:3000/api',
 
   // For production
   production: 'https://your-api-domain.com/api'
@@ -242,7 +242,7 @@ import ReactNativeAuthDebugger from './ReactNativeAuthDebugger';
 const debugger = new ReactNativeAuthDebugger('http://10.0.2.2:3000/api');
 
 // Or for physical device (replace IP with your computer's IP)
-// const debugger = new ReactNativeAuthDebugger('http://192.168.182.160:3000/api');
+// const debugger = new ReactNativeAuthDebugger('http://192.168.1.8:3000/api');
 
 // Run the test
 debugger.runFullTest();
